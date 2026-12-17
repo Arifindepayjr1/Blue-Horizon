@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { useParams } from "react-router-dom";
 import { useEffect, useState} from "react";
 import UserContext from "../context/UserContext";
@@ -47,7 +48,7 @@ function Content() {
       {/* HTML Content */}
       <div
         className="prose max-w-none"
-        dangerouslySetInnerHTML={{ __html: data.content }}
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.content || "") }}
       />
     </div>
   );

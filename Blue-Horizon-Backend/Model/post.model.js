@@ -178,7 +178,7 @@ const postModel = {
     countUserPost: async function (id) {
         try {
             const [rows] = await pool.query(
-                `SELECT COUNT(*) AS postCount FROM posts WHERE user_id = ?`,
+                `SELECT COUNT(*) AS "postCount" FROM posts WHERE user_id = ?`,
                 [id]
             );
             if (rows.length === 0) {

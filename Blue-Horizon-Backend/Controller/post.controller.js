@@ -10,8 +10,8 @@ const status = {
 const postController = {
     createPost: async function (req, res) {
         try {
-            const { userId, categoryId, title, content, status } = req.body;
-            if (!userId || !categoryId || !title || !content || !status) {
+            const { userId, categoryId, title, content, status: postStatus } = req.body;
+            if (!userId || !categoryId || !title || !content || !postStatus) {
                 logger.warn(`All Field Are Required`);
                 return res.status(400).json({
                     status: status.FAILURE,
@@ -25,7 +25,7 @@ const postController = {
                     categoryId,
                     title,
                     content,
-                    status,
+                    postStatus,
                     thumbnail_url,
                     thumbnail_id
                 );
@@ -118,8 +118,8 @@ const postController = {
     updatePost: async function (req, res) {
         try {
             const id = req.params.id;
-            const { user_id, category_id, title, content, status } = req.body;
-            if ((!user_id, !category_id || !title || !content || !status)) {
+            const { user_id, category_id, title, content, status: postStatus } = req.body;
+            if ((!user_id || !category_id || !title || !content || !postStatus)) {
                 logger.warn("All Fields are required");
                 return res.status(400).json({
                     status: status.FAILURE,
@@ -134,7 +134,7 @@ const postController = {
                     category_id,
                     title,
                     content,
-                    status,
+                    postStatus,
                     thumbnail_url,
                     thumbnail_id
                 );

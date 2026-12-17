@@ -2,3 +2,7 @@ node_modules
 .history
 .env
 service-account.json
+service-accound-file.json
+firebase-adminsdk.json
+.vercel
+*.crdownload

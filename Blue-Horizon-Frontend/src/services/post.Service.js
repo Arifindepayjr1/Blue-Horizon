@@ -1,5 +1,5 @@
 import axios from "axios";
-const API_URL = "http://localhost:3005/api";
+import API_URL from "./api.js";
 
 const postServices = {
     getPostCountbySpecificUserId: async function (id) {
@@ -34,7 +34,7 @@ const postServices = {
     },
     deletePostById: async function (id) {
         try {
-            const res = await axios.get(`${API_URL}/post/${id}`);
+            const res = await axios.delete(`${API_URL}/post/${id}`);
             if (res.data.status === "SUCCESS") {
                 console.log(`Successfully Delete`);
                 return true;

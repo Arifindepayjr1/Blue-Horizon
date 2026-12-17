@@ -1,3 +1,4 @@
+import { signToken } from "../middleware/auth.js";
 import userServices from "../Services/users.service.js";
 import logger from "../logger.js";
 
@@ -34,7 +35,7 @@ const userController = {
                     res.status(200).json({
                         status: status.SUCCESS,
                         message: "Users Registration Successfully",
-                        data,
+                        data: { ...data, token: signToken(data) },
                     });
                     logger.info("Users Registered Successfully With Profile Picture");
                 } else {
@@ -226,7 +227,7 @@ const userController = {
                     res.status(200).json({
                         status: status.SUCCESS,
                         message: `User Login Successfully`,
-                        data,
+                        data: { ...data, token: signToken(data) },
                     });
                 } else {
                     logger.warn(`Login Failure`);
@@ -243,7 +244,6 @@ const userController = {
                 message: `Error Occur When Trying to Login : ${error.message}`,
                 error: error.message,
             });
-            throw new Error(`Error Occur When Trying to Login : ${error.meessage}`);
         }
     },
 };

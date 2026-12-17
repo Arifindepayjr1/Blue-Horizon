@@ -11,11 +11,11 @@ const postImageModel = {
         post_images.image_url,
         post_images.public_id,
         post_images.caption,
-        post_images.uploaded_at,
+        post_images.created_at AS uploaded_at,
         posts.content
       FROM post_images
       JOIN posts ON post_images.post_id = posts.id
-      ORDER BY post_images.uploaded_at DESC
+      ORDER BY post_images.created_at DESC
     `);
             if (rows.length === 0) {
                 logger.warn(`post image is not found`);
@@ -38,10 +38,10 @@ const postImageModel = {
         image_url,
         public_id,
         caption,
-        uploaded_at
+        created_at AS uploaded_at
       FROM post_images
       WHERE post_id = ?
-      ORDER BY uploaded_at DESC
+      ORDER BY created_at DESC
     `,
                 [id]
             );
@@ -67,7 +67,8 @@ const postImageModel = {
       INSERT INTO post_images (post_id, image_url, public_id, caption)
       VALUES (?, ?, ?, ?)
     `,
-                [post_id, image_url, public_id, caption]
+                // images inserted while writing have no post yet
+                [Number(post_id) || null, image_url, public_id, caption]
             );
 
             if (result.affectedRows === 0) {
@@ -99,7 +100,7 @@ const postImageModel = {
 
             await cloudinary.uploader.destroy(publicId);
 
-            await db.query("DELETE FROM post_images WHERE id = ?", [postImageId]);
+            await pool.query("DELETE FROM post_images WHERE id = ?", [postImageId]);
 
             return { success: true, message: "Image deleted successfully." };
         } catch (err) {

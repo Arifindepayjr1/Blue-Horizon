@@ -1,5 +1,10 @@
 import axios from "axios";
-const API_URL = "http://localhost:3005/api";
+import API_URL from "./api.js";
+
+function startSession({ token, ...user }) {
+    axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+    return user;
+}
 
 const userServices = {
     register: async function (formData) {
@@ -8,7 +13,7 @@ const userServices = {
                 headers: { "Content-Type": "multipart/form-data" },
             });
             if (res.data.status === "SUCCESS") {
-                return res.data.data;
+                return startSession(res.data.data);
             } else {
                 return false;
             }
@@ -21,7 +26,7 @@ const userServices = {
         try {
             const res = await axios.post(`${API_URL}/users/login`, payLoad);
             if (res.data.status === "SUCCESS") {
-                return res.data.data;
+                return startSession(res.data.data);
             } else {
                 return false;
             }

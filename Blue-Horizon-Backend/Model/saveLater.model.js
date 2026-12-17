@@ -38,7 +38,7 @@ const saveLaterModel = {
           p.id AS post_id,
           p.title,
           p.content,
-          sl.saved_at
+          sl.created_at AS saved_at
         FROM 
           save_later sl
         JOIN 
@@ -46,7 +46,7 @@ const saveLaterModel = {
         JOIN 
           posts p ON sl.post_id = p.id
         ORDER BY 
-          sl.saved_at DESC
+          sl.created_at DESC
         `
             );
 
@@ -74,7 +74,7 @@ const saveLaterModel = {
       JOIN 
         users u ON sl.user_id = u.id
       GROUP BY 
-        sl.user_id
+        u.id, u.username
       ORDER BY 
         total_saved_posts DESC
     `);
@@ -97,7 +97,7 @@ const saveLaterModel = {
                 `
       SELECT 
         sl.id AS save_id,
-        sl.saved_at,
+        sl.created_at AS saved_at,
 
         p.id AS post_id,
         p.title AS post_title,
@@ -118,7 +118,7 @@ const saveLaterModel = {
       JOIN posts p ON sl.post_id = p.id
       JOIN users u ON p.user_id = u.id
       WHERE sl.user_id = ?
-      ORDER BY sl.saved_at DESC
+      ORDER BY sl.created_at DESC
       `,
                 [id]
             );

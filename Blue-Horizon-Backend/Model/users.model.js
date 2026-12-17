@@ -181,10 +181,7 @@ const userModel = {
 
             const isMatch = await bcrypt.compare(password, user.password);
             if (!isMatch) {
-                return {
-                    status: "ERROR",
-                    message: "Invalid password",
-                };
+                return false;
             }
 
             return {
@@ -193,8 +190,11 @@ const userModel = {
                 name: user.name,
                 email: user.email,
                 bio: user.bio,
-                profile_picture: user.profile_picture?.url,
-                profile_picture_id: user.profile_picture?.id,
+                profilePicture: {
+                    folder: "BlueHorizon-Profile-Pictures",
+                    url: user.profile_picture,
+                    id: user.profile_picture_id,
+                },
                 role: user.role,
             };
         } catch (error) {

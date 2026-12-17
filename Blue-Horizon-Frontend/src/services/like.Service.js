@@ -1,5 +1,5 @@
 import axios from "axios";
-const API_URL = "http://localhost:3005/api";
+import API_URL from "./api.js";
 
 const likeServices = {
     getAllLIkePostBySpecificUser: async function (id) {

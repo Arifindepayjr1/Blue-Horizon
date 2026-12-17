@@ -9,11 +9,11 @@ const likeModel = {
           users.username, 
           likes.post_id, 
           posts.title, 
-          likes.liked_at
+          likes.created_at AS liked_at
         FROM likes
         JOIN users ON likes.user_id = users.id
         JOIN posts ON likes.post_id = posts.id
-        ORDER BY likes.liked_at DESC
+        ORDER BY likes.created_at DESC
       `);
             if (rows.length === 0) {
                 logger.warn(`Post Like not found`);
@@ -34,11 +34,11 @@ const likeModel = {
       SELECT 
         likes.user_id,
         users.username,
-        likes.liked_at
+        likes.created_at AS liked_at
       FROM likes
       JOIN users ON likes.user_id = users.id
       WHERE likes.post_id = ?
-      ORDER BY likes.liked_at DESC
+      ORDER BY likes.created_at DESC
     `,
                 [id]
             );
@@ -102,12 +102,12 @@ const likeModel = {
         users.profile_picture_id,
         users.created_at AS user_created_at,
         users.updated_at AS user_updated_at,
-        likes.liked_at
+        likes.created_at AS liked_at
       FROM likes
       INNER JOIN posts ON likes.post_id = posts.id
       INNER JOIN users ON posts.user_id = users.id
       WHERE likes.user_id = ?
-      ORDER BY likes.liked_at DESC
+      ORDER BY likes.created_at DESC
       `,
                 [id]
             );
