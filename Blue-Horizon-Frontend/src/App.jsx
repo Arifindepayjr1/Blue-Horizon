@@ -8,7 +8,7 @@ function App(){
         <>
         <OtherUserProvider>
             <UserProvider>
-                    <ToastContainer/>
+                    <ToastContainer position="bottom-right"/>
                     <AppRoutes/>
             </UserProvider>
         </OtherUserProvider>

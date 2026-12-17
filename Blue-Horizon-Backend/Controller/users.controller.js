@@ -134,22 +134,24 @@ const userController = {
                 });
             } else {
                 const { name, username, bio } = req.body;
-                const profile_picture = req.file.path;
-                const profile_picture_id = req.file.filename;
-                if (!name || !username || !bio || !profile_picture || !profile_picture_id) {
+                if (!name || !username || !bio) {
                     logger.warn("All fields are required to update user details");
                     return res.status(400).json({
                         status: status.FAILURE,
                         message: "All fields are required to update user details",
                     });
                 } else {
+                    // Without a new upload, keep the current picture
+                    const current = req.file
+                        ? { url: req.file.path, id: req.file.filename }
+                        : (await userServices.getUserById(Number(userId)))?.profilePicture;
                     const data = await userServices.updateUser(
                         Number(userId),
                         name,
                         username,
                         bio,
-                        profile_picture,
-                        profile_picture_id
+                        current?.url,
+                        current?.id
                     );
                     if (data) {
                         res.status(200).json({

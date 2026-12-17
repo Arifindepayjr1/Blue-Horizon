@@ -43,7 +43,9 @@ function EditProfile() {
       formData.append("bio", editForm.bio);
       formData.append("email", editForm.email);
       formData.append("password", editForm.password);
-      formData.append("profilePicture", editForm.profilePicture);
+      if (editForm.profilePicture instanceof File) {
+        formData.append("profilePicture", editForm.profilePicture);
+      }
       console.log(formData);
       const response = await userServices.EditProfile(user.id, formData);
       if (response) {
