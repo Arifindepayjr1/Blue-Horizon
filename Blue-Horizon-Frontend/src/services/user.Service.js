@@ -1,8 +1,9 @@
 import axios from "axios";
 import API_URL from "./api.js";
+import { saveToken } from "./session.js";
 
 function startSession({ token, ...user }) {
-    axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+    saveToken(token);
     return user;
 }
 

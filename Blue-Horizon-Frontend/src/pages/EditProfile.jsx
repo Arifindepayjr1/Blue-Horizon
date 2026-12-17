@@ -47,15 +47,13 @@ function EditProfile() {
       console.log(formData);
       const response = await userServices.EditProfile(user.id, formData);
       if (response) {
-        setCurrentUser(response);
+        setCurrentUser((prev) => ({ ...prev, ...response }));
         navigate(`/profile/${user.id}`);
         toast.success("Profile updated successfully");
       } else {
-        setCurrentUser(user);
         toast.warn("Profile not updated");
       }
     } catch (error) {
-      setCurrentUser(user);
       toast.error(`Something went wrong: ${error.message}`);
       console.log(`Error: ${error.message}`);
     } finally {
