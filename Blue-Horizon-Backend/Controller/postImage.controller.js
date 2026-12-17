@@ -71,7 +71,7 @@ const postImageController = {
     },
     createPostImage: async function (req, res) {
         try {
-            const { caption } = req.body;
+            const { post_id, caption } = req.body;
             logger.info(`${post_id} , ${caption}`);
             if (!caption) {
                 logger.warn(`All Fields are required`);
@@ -84,7 +84,7 @@ const postImageController = {
                     const image_url = req.file.path;
                     const public_id = req.file.filename;
                     const data = await postImageServices.createPostImage(
-
+                        post_id,
                         caption,
                         image_url,
                         public_id
