@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Loader2, Trash2 } from "lucide-react";
 import postServices from "../services/post.Service.js";
 import UserContext from "../context/UserContext.jsx";
+import Avatar from "../components/Avatar.jsx";
 import { toast } from "react-toastify";
 
 function PostID() {
@@ -28,7 +29,7 @@ function PostID() {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
 
     try {
-      await postServices.deletePost(postId);
+      await postServices.deletePostById(postId);
       setData(prev => prev.filter(post => post.id !== postId));
       toast.success("Post deleted successfully");
     } catch (error) {
@@ -63,11 +64,7 @@ function PostID() {
               <Link to={`/post/${post.id}/content`} className="flex-1">
                 <h2 className="text-lg font-semibold text-black">{post.title || "Untitled"}</h2>
                 <div className="flex items-center space-x-2 mt-1">
-                  <img
-                    src={post.profile_picture || "https://via.placeholder.com/40"}
-                    alt="user profile"
-                    className="w-8 h-8 rounded-full object-cover border border-gray-300"
-                  />
+                  <Avatar src={post.profile_picture} name={post.username} />
                   <p className="text-sm text-gray-600">{post.username || "Unknown"}</p>
                   <p className="text-sm text-gray-600">
                     {post.created_at

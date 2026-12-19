@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Trash2, Loader2 } from "lucide-react";
 import likeServices from "../services/like.Service";
 import UserContext from "../context/UserContext";
+import Avatar from "../components/Avatar.jsx";
 
 function Likes() {
   const [data, setData] = useState([]);
@@ -66,11 +67,7 @@ function Likes() {
                 <div className="flex-1">
                   <h2 className="text-lg font-semibold text-black">{item.title || "Untitled"}</h2>
                   <div className="flex items-center space-x-2 mt-1">
-                    <img
-                      src={item.profile_picture || "https://via.placeholder.com/40"}
-                      alt="author profile"
-                      className="w-8 h-8 rounded-full object-cover border border-gray-300"
-                    />
+                    <Avatar src={item.profile_picture} name={item.username} />
                     <p className="text-sm text-gray-600">{item.username || "Unknown"}</p>
                     <p className="text-sm text-gray-600">
                       Liked{" "}

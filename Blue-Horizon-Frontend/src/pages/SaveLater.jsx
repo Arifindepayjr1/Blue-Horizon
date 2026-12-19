@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { Trash2, Loader2 } from "lucide-react";
 import saveLaterServices from "../services/saveLater.Service.js";
 import UserContext from "../context/UserContext.jsx";
+import Avatar from "../components/Avatar.jsx";
 
 function SaveLater() {
   const { user } = useContext(UserContext);
@@ -32,7 +33,7 @@ function SaveLater() {
     e.stopPropagation();
     try {
       const res = await saveLaterServices.deleteSaveLater(saveId);
-      if (res?.status === "SUCCESS") {
+      if (res) {
         console.log("Deleted successfully");
         fetchSavedLaterById(id);
       } else {
@@ -66,11 +67,7 @@ function SaveLater() {
                 <div className="flex-1">
                   <h2 className="text-lg font-semibold text-black">{item.post_title || "Untitled"}</h2>
                   <div className="flex items-center space-x-2 mt-1">
-                    <img
-                      src={item.author_profile_picture}
-                      alt="author profile"
-                      className="w-8 h-8 rounded-full object-cover border border-gray-300"
-                    />
+                    <Avatar src={item.author_profile_picture} name={item.author_username} />
                     <p className="text-sm text-gray-600">{item.author_username || "Unknown"}</p>
                     <p className="text-sm text-gray-600">
                       Saved{" "}

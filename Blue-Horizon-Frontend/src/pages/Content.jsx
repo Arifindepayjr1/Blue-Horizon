@@ -1,22 +1,25 @@
 import DOMPurify from "dompurify";
 import { useParams } from "react-router-dom";
 import { useEffect, useState} from "react";
-import UserContext from "../context/UserContext";
 import postServices from "../services/post.Service";
 
 function Content() {
   const { id } = useParams(); // destructure id directly
   const [data, setData] = useState(null);
+  const [notFound, setNotFound] = useState(false);
 
   async function fetchPost(postId) {
+    setNotFound(false);
     try {
       const res = await postServices.getPostById(postId);
       if (res) {
         setData(res);
       } else {
         setData(null);
+        setNotFound(true);
       }
     } catch (error) {
+      setNotFound(true);
       console.log(`Error: ${error}`);
     }
   }
@@ -24,6 +27,10 @@ function Content() {
   useEffect(() => {
     if (id) fetchPost(id);
   }, [id]);
+
+  if (notFound) {
+    return <div className="text-center mt-10">This story could not be found.</div>;
+  }
 
   if (!data) {
     return <div className="text-center mt-10">Loading...</div>;

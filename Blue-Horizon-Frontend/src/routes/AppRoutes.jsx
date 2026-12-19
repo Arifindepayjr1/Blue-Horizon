@@ -32,8 +32,8 @@ function AppRoutes(){
                             <Route path="save-later" element={<SaveLater/>}/>
                             <Route path="likes" element={<Likes/>}/>
                             <Route path="edit-profile" element={<EditProfile/>}/>
-                            <Route path="content" element={<Content/>}/>
                         </Route>
+                        <Route path="/post/:id/content" element={<Content/>}/>
                         <Route path="/dashboard" element={<Dashboard/>}/>
                     </Route>
 

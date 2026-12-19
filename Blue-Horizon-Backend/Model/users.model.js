@@ -56,7 +56,6 @@ const userModel = {
                         name: user.name,
                         username: user.username,
                         role: user.role,
-                        email: user.email,
                         bio: user.bio,
                         profilePicture: {
                             folder: "BlueHorizon-Profile-Pictures",
@@ -91,7 +90,6 @@ const userModel = {
                     username: user.username,
                     name: user.name,
                     role: user.role,
-                    email: user.email,
                     bio: user.bio,
                     profilePicture: {
                         folder: "BlueHorizon-Profile-Pictures",
