@@ -85,7 +85,7 @@ const postImageServices = {
             }
         } catch (err) {
             logger.error(`Error Occur While trying to updatePostImage : ${err.message}`);
-            throw errr;
+            throw err;
         }
     },
 };

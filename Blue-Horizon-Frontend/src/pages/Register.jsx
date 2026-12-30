@@ -32,11 +32,11 @@ function Register() {
     e.preventDefault();
     if (!email || !password) {
       toast.warn("Please enter email and password");
-      if(password !== confirmPassword){
-         toast.warn(`Password Does Not Match`);
-          return;
-     }
-     return;
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.warn("Passwords do not match");
+      return;
     }
     setStep(2);
   }
@@ -65,7 +65,7 @@ function Register() {
         toast.error("Failed to register");
       }
     } catch(error) {
-      toast.error("Something went wrong ",error.message);
+      toast.error(`Something went wrong: ${error.message}`);
     }
   }
 

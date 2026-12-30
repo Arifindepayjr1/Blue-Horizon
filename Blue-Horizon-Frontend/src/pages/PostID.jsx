@@ -28,7 +28,8 @@ function PostID() {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
 
     try {
-      await postServices.deletePost(postId);
+      const deleted = await postServices.deletePostById(postId);
+      if (!deleted) throw new Error("Post not found");
       setData(prev => prev.filter(post => post.id !== postId));
       toast.success("Post deleted successfully");
     } catch (error) {

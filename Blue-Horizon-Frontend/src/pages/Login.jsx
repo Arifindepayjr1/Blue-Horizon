@@ -7,7 +7,7 @@ import UserContext from "../context/UserContext.jsx";
 import { useContext } from "react";
 
 function Login() {
-    const {user, setCurrentUser} = useContext(UserContext);
+    const { setCurrentUser } = useContext(UserContext);
     const navigate = useNavigate();
     const [email , setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -38,12 +38,9 @@ function Login() {
             email,
             password
         }
-        console.log(payLoad);
         const response = await userServices.login(payLoad);
         if(response){
-            console.log("response: ",response);
             setCurrentUser(response);
-            console.log("user: " ,user);
             setTimeout(() => {
                 navigate("/dashboard");
             }, 800);

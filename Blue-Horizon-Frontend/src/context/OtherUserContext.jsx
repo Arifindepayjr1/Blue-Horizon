@@ -9,7 +9,7 @@ export function OtherUserProvider({children}){
         id: otherUser.id,
         name: otherUser.name,
         username: otherUser.username,
-        email: otherUser.eamil,
+        email: otherUser.email,
         bio: otherUser.bio,
         profilePicture_url: otherUser.profilePicture?.url || null,
         profilePicture_id: otherUser.profilePicture?.id || null,

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Mail, Lock, Edit, Image, Loader2 } from "lucide-react";
+import { User, Edit, Image, Loader2 } from "lucide-react";
 import userServices from "../services/user.Service.js";
 import UserContext from "../context/UserContext.jsx";
 import { toast } from "react-toastify";
@@ -19,7 +19,6 @@ function EditProfile() {
   });
 
   useEffect(() => {
-    console.log("Console.log: " , user);
     setEditForm(user);
   }, [user]);
 
@@ -41,21 +40,18 @@ function EditProfile() {
       formData.append("username", editForm.username);
       formData.append("name", editForm.name);
       formData.append("bio", editForm.bio);
-      formData.append("email", editForm.email);
-      formData.append("password", editForm.password);
-      formData.append("profilePicture", editForm.profilePicture);
-      console.log(formData);
+      if (editForm.profilePicture instanceof File) {
+        formData.append("profilePicture", editForm.profilePicture);
+      }
       const response = await userServices.EditProfile(user.id, formData);
       if (response) {
         setCurrentUser(response);
         navigate(`/profile/${user.id}`);
         toast.success("Profile updated successfully");
       } else {
-        setCurrentUser(user);
         toast.warn("Profile not updated");
       }
     } catch (error) {
-      setCurrentUser(user);
       toast.error(`Something went wrong: ${error.message}`);
       console.log(`Error: ${error.message}`);
     } finally {

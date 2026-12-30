@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How Blue Horizon works</title>
+<meta name="claude:search" content="Architecture diagram of the Blue Horizon blog platform. Follows a post from the Tiptap editor in the browser through Axios, Express, Multer and Cloudinary to MySQL, then back to the reader. Includes clickable editor toolbar buttons, a table of the frontend tools, and the one known gap in the API.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sky:#8fd0f5;--sea:#0b4178;--deep:#06264a;--ink:#05203d;--paper:#fff;--foam:#dff1fc;--buoy:#ff7a3d;--line:#b9cfdf;--soft:#3b5670}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Segoe UI",sans-serif;overflow-x:clip}
+::selection{background:var(--buoy);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.w{max-width:1080px;margin:auto;padding-inline:20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.025em}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;font-weight:700}
+code{font:500 .9em/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.lead{max-width:62ch;margin-top:14px;font-size:18px}
+.sky{background:var(--sky);padding-top:44px}
+.sea{background:var(--sea);color:#fff}
+.deep{background:var(--deep);color:#fff;padding-bottom:56px}
+.place{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;padding-block:20px 12px}
+.place strong{font-size:22px;font-weight:800}
+.sky .place{padding-top:32px}
+/* nodes */
+.n{border-radius:10px;padding:14px 16px}
+.n p{font-size:15px}
+.sky .n{background:var(--paper)}
+.sea .n{background:var(--foam);color:var(--ink)}
+.sea .cloud{background:var(--sky)}
+.deep .n{background:var(--paper);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.two>*{border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.cloud .two>*{border-color:var(--ink)}
+/* arrows: two lanes, each a line with a label beside it */
+.a{display:grid;grid-template-columns:1fr 1fr}
+.a>span{position:relative;padding:12px 8px 20px 24px;margin-left:24px;font-size:14px;line-height:1.4;min-height:62px}
+.a>span::before{content:"";position:absolute;left:6px;top:0;bottom:8px;border-left:2px solid}
+.a>span::after{content:"";position:absolute;left:1px;bottom:0;border:6px solid transparent;border-top:10px solid;border-bottom:0}
+.lanes{display:grid;grid-template-columns:1fr 1fr;padding-top:14px}
+.lanes h3{margin-left:24px;padding-right:8px}
+.end>span::before,.end>span::after{display:none}.end>span{padding-left:0;margin-left:16px}
+/* editor */
+.ed{display:grid;grid-template-columns:3fr 2fr;gap:24px;padding:20px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.f span{border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:14px}
+.f span:first-child{grid-column:1/-1}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+button{font:500 15px "Schibsted Grotesk","Segoe UI",sans-serif;color:var(--ink);background:#fff;border:1px solid var(--soft);border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+button:hover{background:var(--foam)}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.doc{border:1px solid var(--line);border-radius:6px;padding:12px;min-height:100px}
+.doc ul,.doc ol{margin:0;padding-left:22px}
+.doc code{background:var(--foam);padding:1px 5px;border-radius:4px}
+.ph{display:grid;place-items:center;height:74px;border-radius:6px;background:linear-gradient(var(--sky) 58%,var(--sea) 58%)}
+dl{margin:0;display:grid;gap:12px;align-content:start}
+dt{font-weight:700;font-size:15px}dd{margin:2px 0 0;font-size:15px}
+/* lower */
+section.w{padding-block:64px 0}
+.back{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin:24px 0 0;padding:0;list-style:none}
+.back li{position:relative;background:var(--foam);border-radius:10px;padding:14px;font-size:15px}
+.back li+li::before{content:"";position:absolute;left:-28px;top:50%;width:14px;border-top:2px solid}
+.back li+li::after{content:"";position:absolute;left:-14px;top:calc(50% - 5px);border:6px solid transparent;border-left:10px solid;border-right:0}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}
+th[scope=row]{width:27%}thead th{border-bottom:2px solid var(--ink);font-size:14px}
+.note{margin-top:18px;max-width:70ch}
+footer{height:64px}
+@media(max-width:720px){
+.ed{grid-template-columns:1fr;padding:16px}
+.two code{font-size:12px}.a>span,.lanes h3{margin-left:6px}.a>span{font-size:13px;padding-right:4px}
+.back{grid-template-columns:1fr}
+.back li+li::before{left:20px;top:-30px;width:0;height:20px;border:0;border-left:2px solid}
+.back li+li::after{left:15px;top:-12px;border:6px solid transparent;border-top:10px solid;border-bottom:0}
+table,tbody,tr,th[scope=row],td{display:block;width:auto}thead{display:none}
+tr{border-bottom:1px solid var(--line);padding:12px 0}th,td{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="sky"><div class="w">
+<h1>How Blue Horizon works</h1>
+<p class="lead">You write in a Tiptap editor inside a React page. Pictures are stored in Cloudinary. The post itself is saved as HTML text in MySQL.</p>
+
+<div class="place"><strong>Browser</strong><span>React app, <code>localhost:4000</code></span></div>
+<div class="n ed">
+ <div>
+  <h3>Create a New Post <code>/write</code></h3>
+  <div class="f"><span>Title</span><span>Category</span><span>Thumbnail file</span></div>
+  <div class="bar" id="bar" role="group" aria-label="Editor toolbar: pick a button to see what it does"></div>
+  <div class="doc" id="doc"></div>
+ </div>
+ <dl aria-live="polite">
+  <div><dt>The button runs this Tiptap command</dt><dd><code id="cmd"></code></dd></div>
+  <div><dt>The editor then holds this HTML</dt><dd><code id="html"></code></dd></div>
+  <div><dt>Built with</dt><dd><code>useEditor</code> and <code>EditorContent</code>, plus the StarterKit and Image extensions, in <code>Write.jsx</code></dd></div>
+ </dl>
+</div>
+
+<div class="lanes"><h3>When you insert an image</h3><h3>When you press Publish</h3></div>
+<div class="a"><span>image file and caption</span><span>title, category, thumbnail file and <code>editor.getHTML()</code></span></div>
+<div class="n"><h3>Axios services</h3><p>Pack the data as <code>FormData</code> and send it.</p>
+ <div class="two"><code>postImage.Service.js</code><code>post.Service.js</code></div></div>
+<div class="a"><span>POST <code>/api/post-image/create</code></span><span>POST <code>/api/post/create</code></span></div>
+</div></div>
+
+<div class="sea"><div class="w">
+<div class="place"><strong>Server</strong><span>Node and Express, <code>localhost:3005</code></span></div>
+<div class="n"><h3>Express router</h3><p>CORS, JSON parsing and Pino logging run first. Then Multer picks the file out of the request.</p></div>
+<div class="a"><span>field <code>content</code></span><span>field <code>thumbnail</code></span></div>
+<div class="n cloud"><h3>Cloudinary, an outside image service</h3><p>Shrinks each picture to fit 500 × 500 and keeps the file.</p>
+ <div class="two"><span>Content pictures folder</span><span>Thumbnail pictures folder</span></div></div>
+<div class="a"><span>gives back an image URL</span><span>gives back a thumbnail URL</span></div>
+<div class="n"><h3>Controller, then Service, then Model</h3><p>Check the fields, pass the data on, and write the SQL.</p></div>
+<div class="a"><span>INSERT image URL and caption</span><span>INSERT title, HTML and thumbnail URL</span></div>
+</div></div>
+
+<div class="deep"><div class="w">
+<div class="place"><strong>Database</strong><span>MySQL, through <code>db.js</code></span></div>
+<div class="n"><div class="two" style="margin:0"><div style="border:0;padding:0"><h3><code>post_images</code></h3></div><div style="border:0;padding:0"><h3><code>posts</code></h3></div></div></div>
+<div class="a end"><span>The URL returns to the browser, and <code>setImage()</code> puts it in the editor</span><span>The new post returns to the browser, and a toast says it was created</span></div>
+</div></div>
+
+<section class="w">
+<h2>How a reader sees the post</h2>
+<ol class="back">
+<li><h3>MySQL</h3>Finds the row in <code>posts</code></li>
+<li><h3>Express</h3>Answers GET <code>/api/post/:id</code></li>
+<li><h3>Content.jsx</h3>Cleans the saved HTML with DOMPurify, then puts it on the page</li>
+<li><h3>Browser</h3>Styles it with <code>.prose</code> and loads pictures from Cloudinary</li>
+</ol>
+</section>
+
+<section class="w">
+<h2>Tools in the frontend</h2>
+<table><thead><tr><th>Tool</th><th>What it does for you</th></tr></thead><tbody id="tools"></tbody></table>
+<p class="note">Login uses your own Express API with bcrypt, not Firebase.</p>
+</section>
+
+<section class="w">
+<h2>What is still missing</h2>
+<p class="note"><strong>The API does not check who is calling.</strong> Login only changes what the browser shows. Anyone who can reach the server can create, edit or delete posts and users. Add a login token that Express checks before each change.</p>
+</section>
+</main>
+<footer></footer>
+<script>
+{
+const $=i=>document.getElementById(i),T='Hello from the horizon';
+const B=[
+['Bold','<b>B</b>','toggleBold()',`<p><strong>${T}</strong></p>`],
+['Italic','<i>I</i>','toggleItalic()',`<p><em>${T}</em></p>`],
+['Underline','<u>U</u>','toggleUnderline()',`<p><u>${T}</u></p>`],
+['Code','&lt;/&gt;','toggleCode()',`<p><code>${T}</code></p>`],
+['Bullet list','• List','toggleBulletList()',`<ul><li><p>${T}</p></li></ul>`],
+['Numbered list','1. List','toggleOrderedList()',`<ol><li><p>${T}</p></li></ol>`],
+['Insert image','Insert image','setImage({ src: image_url, alt: caption })','<img src="https://res.cloudinary.com/…" alt="Sea at dawn">']];
+$('bar').innerHTML=B.map((b,i)=>`<button type="button" id="b${i}" aria-label="${b[0]}">${b[1]}</button>`).join('');
+const pick=n=>{B.forEach((_,i)=>$('b'+i).setAttribute('aria-pressed',i===n));
+ $('cmd').textContent=`editor.chain().focus().${B[n][2]}.run()`;$('html').textContent=B[n][3];
+ $('doc').innerHTML=n===6?'<div class="ph" role="img" aria-label="Sample picture of a sea horizon"></div>':B[n][3]};
+B.forEach((_,i)=>$('b'+i).addEventListener('click',()=>pick(i)));pick(0);
+$('tools').innerHTML=[
+['Tiptap 3','The rich text editor: bold, lists, code and images. It gives you the post as HTML.'],
+['React 18','Builds every page and component. Context keeps the logged-in user in memory, so a refresh logs them out.'],
+['Vite 7','Runs the dev server on port 4000 and builds the final files.'],
+['React Router 7','Connects addresses such as /write, /dashboard and /profile/:id to pages.'],
+['Axios','Sends requests to the Express API. Each file in services/ covers one topic.'],
+['Tailwind CSS 4','Styles the pages with utility classes.'],
+['DOMPurify','Removes harmful code from a saved post before it is shown.'],
+['React Toastify','Shows the small success and error messages.'],
+['Lucide','Provides the icons.']
+].map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>

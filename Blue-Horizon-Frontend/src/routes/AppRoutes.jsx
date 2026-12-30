@@ -6,8 +6,8 @@ import Write from "../pages/Write.jsx";
 import Profile from "../pages/Profile.jsx";
 
 import AuthLayout from "../layouts/AuthLayouts.jsx";
-import Register from "../pages/register.jsx";
-import Login from "../pages/login.jsx";
+import Register from "../pages/Register.jsx";
+import Login from "../pages/Login.jsx";
 
 import About from "../pages/About.jsx";
 import SaveLater from "../pages/SaveLater.jsx";
@@ -32,8 +32,8 @@ function AppRoutes(){
                             <Route path="save-later" element={<SaveLater/>}/>
                             <Route path="likes" element={<Likes/>}/>
                             <Route path="edit-profile" element={<EditProfile/>}/>
-                            <Route path="content" element={<Content/>}/>
                         </Route>
+                        <Route path="/post/:id/content" element={<Content/>}/>
                         <Route path="/dashboard" element={<Dashboard/>}/>
                     </Route>
 

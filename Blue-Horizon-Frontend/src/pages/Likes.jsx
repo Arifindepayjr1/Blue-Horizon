@@ -30,7 +30,6 @@ function Likes() {
 
   async function handleDelete(user_id, post_id) {
     try {
-         console.log("Attempting to delete post with ID:", id);
       const res = await likeServices.unlikePost(user_id, post_id);
       if (res) {
         console.log("Unlike Successfully");

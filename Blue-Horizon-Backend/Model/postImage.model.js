@@ -99,7 +99,7 @@ const postImageModel = {
 
             await cloudinary.uploader.destroy(publicId);
 
-            await db.query("DELETE FROM post_images WHERE id = ?", [postImageId]);
+            await pool.query("DELETE FROM post_images WHERE id = ?", [postImageId]);
 
             return { success: true, message: "Image deleted successfully." };
         } catch (err) {

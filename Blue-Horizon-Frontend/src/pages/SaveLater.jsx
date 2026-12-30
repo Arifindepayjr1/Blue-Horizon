@@ -32,7 +32,7 @@ function SaveLater() {
     e.stopPropagation();
     try {
       const res = await saveLaterServices.deleteSaveLater(saveId);
-      if (res?.status === "SUCCESS") {
+      if (res) {
         console.log("Deleted successfully");
         fetchSavedLaterById(id);
       } else {

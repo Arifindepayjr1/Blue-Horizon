@@ -74,7 +74,7 @@ const saveLaterModel = {
       JOIN 
         users u ON sl.user_id = u.id
       GROUP BY 
-        sl.user_id
+        u.id, u.username
       ORDER BY 
         total_saved_posts DESC
     `);
@@ -125,7 +125,7 @@ const saveLaterModel = {
 
             if (rows.length === 0) {
                 logger.warn(`User ${id} has no saved posts.`);
-                return undefined;
+                return [];
             } else {
                 logger.info(`Retrieved saved posts for user ${id}`);
                 return rows;

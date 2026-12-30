@@ -133,9 +133,10 @@ const userController = {
                 });
             } else {
                 const { name, username, bio } = req.body;
-                const profile_picture = req.file.path;
-                const profile_picture_id = req.file.filename;
-                if (!name || !username || !bio || !profile_picture || !profile_picture_id) {
+                // No new file means: keep the current picture.
+                const profile_picture = req.file?.path ?? null;
+                const profile_picture_id = req.file?.filename ?? null;
+                if (!name || !username || !bio) {
                     logger.warn("All fields are required to update user details");
                     return res.status(400).json({
                         status: status.FAILURE,
@@ -243,7 +244,6 @@ const userController = {
                 message: `Error Occur When Trying to Login : ${error.message}`,
                 error: error.message,
             });
-            throw new Error(`Error Occur When Trying to Login : ${error.meessage}`);
         }
     },
 };

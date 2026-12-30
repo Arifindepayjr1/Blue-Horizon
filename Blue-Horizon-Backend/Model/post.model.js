@@ -83,7 +83,7 @@ const postModel = {
     `);
 
             if (rows.length === 0) {
-                return { message: "No posts found", posts: [] };
+                return [];
             }
 
             return rows;

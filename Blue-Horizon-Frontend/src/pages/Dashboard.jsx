@@ -17,23 +17,25 @@ function Dashboard() {
   const limit = 6;
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    async function fetchData() {
+      try {
+        const posts = (await postServices.getAllPost()) || [];
+        setAllPosts(posts);
+        setDisplayedPosts(posts.slice(0, limit));
 
-  async function fetchData() {
-    try {
-      const postRes = await postServices.getAllPost();
-      const likeRes = await likeServices.getAllLIkePostBySpecificUser(user.id);
-      const saveRes = await saveLaterServices.getSaveLaterBySpecificUser(user.id);
-
-      setAllPosts(postRes);
-      setDisplayedPosts(postRes.slice(0, limit));
-      setLikedPosts(likeRes.map((like) => like.id));
-      setSavedPosts(saveRes.map((save) => save.post_id));
-    } catch (err) {
-      console.error("Error loading data:", err);
+        if (!user.id) return;
+        const [likes, saves] = await Promise.all([
+          likeServices.getAllLIkePostBySpecificUser(user.id),
+          saveLaterServices.getSaveLaterBySpecificUser(user.id),
+        ]);
+        setLikedPosts((likes || []).map((like) => like.id));
+        setSavedPosts((saves || []).map((save) => save.post_id));
+      } catch (err) {
+        console.error("Error loading data:", err);
+      }
     }
-  }
+    fetchData();
+  }, [user.id]);
 
   async function handleLike(postId) {
     try {
@@ -46,7 +48,7 @@ function Dashboard() {
         setLikedPosts((prev) => [...prev, postId]);
         toast.success("Liked the post");
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to update like");
     }
   }
@@ -62,7 +64,7 @@ function Dashboard() {
         setSavedPosts((prev) => [...prev, postId]);
         toast.success("Saved for later");
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to update save");
     }
   }
@@ -92,7 +94,7 @@ function Dashboard() {
             key={post.id}
             className="bg-white rounded-2xl shadow-md hover:shadow-xl transition duration-300 border border-gray-200 hover:scale-[1.01]"
           >
-            <Link to={`/profile/${post.id}/content`}>
+            <Link to={`/post/${post.id}/content`}>
               <img
                 src={post.thumbnail_url}
                 alt={post.title}
@@ -101,7 +103,7 @@ function Dashboard() {
             </Link>
 
             <div className="p-5">
-              <Link to={`/profile/${post.id}/content`}>
+              <Link to={`/post/${post.id}/content`}>
                 <h2 className="text-xl font-semibold text-gray-800 hover:underline">
                   {post.title}
                 </h2>

@@ -7,49 +7,46 @@ import postImageServices from "../services/postImage.Service";
 
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import Image from "@tiptap/extension-image";
 
 import "react-toastify/dist/ReactToastify.css";
 
+const categories = [
+  { id: 1, name: "Programming" },
+  { id: 2, name: "Technology" },
+  { id: 3, name: "Lifestyle" },
+];
+
 function Write() {
-  const { user } = useContext(UserContext);
+  const { user, testUser: isLoggedIn } = useContext(UserContext);
   const navigate = useNavigate();
 
   const [title, setTitle] = useState("");
   const [thumbnail, setThumbnail] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [category, setCategory] = useState("");
-  const [categories, setCategories] = useState([]);
 
   const editor = useEditor({
-    extensions: [StarterKit, Underline, Image],
+    extensions: [StarterKit, Image], // StarterKit already includes Underline
     content: "",
+    shouldRerenderOnTransaction: true, // keeps the toolbar highlight up to date
   });
 
   useEffect(() => {
-    if (!user) navigate("/login");
-
-    setCategories([
-      { id: 1, name: "Programming" },
-      { id: 2, name: "Technology" },
-      { id: 3, name: "Lifestyle" },
-    ]);
-
-    return () => editor?.destroy();
-  }, [user, navigate]);
+    if (!isLoggedIn) navigate("/login");
+  }, [isLoggedIn, navigate]);
 
   const toggleFormat = (format) => {
     if (!editor) return;
     editor.chain().focus()[`toggle${format}`]().run();
   };
 
-  const isActive = (format) => editor?.isActive(format.toLowerCase());
+  const isActive = (format) => editor?.isActive(format);
 
   const handleThumbnailChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files[0] || null;
     setThumbnail(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setPreviewUrl(file ? URL.createObjectURL(file) : "");
   };
 
   const handleImageInsert = async () => {
@@ -63,9 +60,8 @@ function Write() {
       if (!file || !caption) return;
 
       const formData = new FormData();
-      formData.append("content", file);       // <--- image file here as 'content'
+      formData.append("content", file); // the server expects the image in "content"
       formData.append("caption", caption);
-      formData.append("post_id", "temp");     // dummy post_id
 
       try {
         toast.info("Uploading image...");
@@ -89,7 +85,7 @@ function Write() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!title || !category || !thumbnail || !editor?.getHTML()) {
+    if (!title || !category || !thumbnail || !editor || editor.isEmpty) {
       toast.warn("Please fill in all fields.");
       return;
     }
@@ -100,19 +96,19 @@ function Write() {
     formData.append("categoryId", category);
     formData.append("content", editor.getHTML());
     formData.append("thumbnail", thumbnail);
-    formData.append("status", "published"); // adjust if needed
+    formData.append("status", "published");
 
     try {
       const post = await postServices.createPost(formData);
       if (post?.id) {
         toast.success("Post created successfully!");
-        navigate(`/profile/${user.id}/content`);
+        navigate(`/post/${post.id}/content`);
       } else {
-        
+        toast.error("The post was not saved. Please try again.");
       }
     } catch (err) {
       console.error(err);
-      
+      toast.error("The post was not saved. Please try again.");
     }
   };
 

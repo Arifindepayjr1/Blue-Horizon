@@ -1,11 +1,12 @@
 import { useParams } from "react-router-dom";
-import { useEffect, useState} from "react";
-import UserContext from "../context/UserContext";
+import { useEffect, useState } from "react";
+import DOMPurify from "dompurify";
 import postServices from "../services/post.Service";
 
 function Content() {
   const { id } = useParams(); // destructure id directly
   const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   async function fetchPost(postId) {
     try {
@@ -16,7 +17,10 @@ function Content() {
         setData(null);
       }
     } catch (error) {
+      setData(null);
       console.log(`Error: ${error}`);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -24,8 +28,12 @@ function Content() {
     if (id) fetchPost(id);
   }, [id]);
 
-  if (!data) {
+  if (loading) {
     return <div className="text-center mt-10">Loading...</div>;
+  }
+
+  if (!data) {
+    return <div className="text-center mt-10">Post not found.</div>;
   }
 
   return (
@@ -47,7 +55,7 @@ function Content() {
       {/* HTML Content */}
       <div
         className="prose max-w-none"
-        dangerouslySetInnerHTML={{ __html: data.content }}
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.content) }}
       />
     </div>
   );

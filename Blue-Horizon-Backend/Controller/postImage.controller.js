@@ -71,8 +71,8 @@ const postImageController = {
     },
     createPostImage: async function (req, res) {
         try {
-            const { caption } = req.body;
-            logger.info(`${post_id} , ${caption}`);
+            // The editor uploads images before the post exists, so post_id is optional.
+            const { caption, post_id = null } = req.body;
             if (!caption) {
                 logger.warn(`All Fields are required`);
                 return res.status(400).json({
@@ -84,7 +84,7 @@ const postImageController = {
                     const image_url = req.file.path;
                     const public_id = req.file.filename;
                     const data = await postImageServices.createPostImage(
-
+                        post_id,
                         caption,
                         image_url,
                         public_id
@@ -169,7 +169,7 @@ const postImageController = {
                     logger.warn(`All Fields are required`);
                     return res.status(400).json({
                         status: status.FAILURE,
-                        meesage: `All Fields are required`,
+                        message: `All Fields are required`,
                     });
                 } else {
                     if (req.file) {
@@ -206,11 +206,11 @@ const postImageController = {
                 }
             }
         } catch (err) {
-            logger.error(`Error Occurred While Updating Post Imagae : ${err.meesage}`);
+            logger.error(`Error Occurred While Updating Post Imagae : ${err.message}`);
             return res.status(500).json({
                 status: status.ERROR,
-                meesage: `Error Occurred While Updating Post Imagae : ${err.meesage}`,
-                error: err.meesage,
+                message: `Error Occurred While Updating Post Imagae : ${err.message}`,
+                error: err.message,
             });
         }
     },

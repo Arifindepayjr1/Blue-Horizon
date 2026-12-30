@@ -112,7 +112,7 @@ const userModel = {
         try {
             const { name, username, bio, profilePicture, profilePictureId } = updatedUser;
             const [result] = await pool.query(
-                "UPDATE users SET name = ?, username = ?, bio = ?, profile_picture = ?, profile_picture_id = ? WHERE id = ?",
+                "UPDATE users SET name = ?, username = ?, bio = ?, profile_picture = COALESCE(?, profile_picture), profile_picture_id = COALESCE(?, profile_picture_id) WHERE id = ?",
                 [name, username, bio, profilePicture, profilePictureId, id]
             );
             if (result.affectedRows === 0) {
@@ -120,17 +120,7 @@ const userModel = {
                 return undefined;
             } else {
                 logger.info(`User with ID: ${id} updated Successfully in the usermodel`);
-                return {
-                    id,
-                    name,
-                    username,
-                    bio,
-                    profilePicture: {
-                        folder: "BlueHorizon-Profile-Pictures",
-                        url: profilePicture,
-                        id: profilePictureId,
-                    },
-                };
+                return userModel.getUserById(id);
             }
         } catch (err) {
             logger.error(
@@ -181,10 +171,7 @@ const userModel = {
 
             const isMatch = await bcrypt.compare(password, user.password);
             if (!isMatch) {
-                return {
-                    status: "ERROR",
-                    message: "Invalid password",
-                };
+                return false;
             }
 
             return {
@@ -193,8 +180,11 @@ const userModel = {
                 name: user.name,
                 email: user.email,
                 bio: user.bio,
-                profile_picture: user.profile_picture?.url,
-                profile_picture_id: user.profile_picture?.id,
+                profilePicture: {
+                    folder: "BlueHorizon-Profile-Pictures",
+                    url: user.profile_picture,
+                    id: user.profile_picture_id,
+                },
                 role: user.role,
             };
         } catch (error) {
