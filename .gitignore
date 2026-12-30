@@ -6,3 +6,4 @@ service-account.json
 *firebase-adminsdk*.json
 service-accound-file.json
 *.crdownload
+.vercel

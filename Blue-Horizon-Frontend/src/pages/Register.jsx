@@ -62,7 +62,7 @@ function Register() {
         setCurrentUser(response);
                 navigate("/dashboard");
       } else {
-        toast.error("Failed to register");
+        toast.error("Could not register. This email or username may already be used.");
       }
     } catch(error) {
       toast.error(`Something went wrong: ${error.message}`);

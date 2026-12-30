@@ -1,14 +1,18 @@
 import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import postServices from "../services/post.Service";
 import likeServices from "../services/like.Service";
 import saveLaterServices from "../services/saveLater.Service";
 import UserContext from "../context/UserContext";
-import { Heart, Bookmark } from "lucide-react";
+import Avatar from "../components/Avatar.jsx";
+import { Heart, Bookmark, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 
 function Dashboard() {
   const { user } = useContext(UserContext);
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [allPosts, setAllPosts] = useState([]);
   const [displayedPosts, setDisplayedPosts] = useState([]);
   const [likedPosts, setLikedPosts] = useState([]);
@@ -17,27 +21,51 @@ function Dashboard() {
   const limit = 6;
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        const posts = (await postServices.getAllPost()) || [];
-        setAllPosts(posts);
-        setDisplayedPosts(posts.slice(0, limit));
+    fetchPosts();
+  }, []);
 
-        if (!user.id) return;
-        const [likes, saves] = await Promise.all([
-          likeServices.getAllLIkePostBySpecificUser(user.id),
-          saveLaterServices.getSaveLaterBySpecificUser(user.id),
-        ]);
-        setLikedPosts((likes || []).map((like) => like.id));
-        setSavedPosts((saves || []).map((save) => save.post_id));
-      } catch (err) {
-        console.error("Error loading data:", err);
-      }
-    }
-    fetchData();
+  useEffect(() => {
+    fetchUserActivity();
   }, [user.id]);
 
+  async function fetchPosts() {
+    try {
+      const res = await postServices.getAllPost();
+      const posts = Array.isArray(res) ? res : [];
+      setAllPosts(posts);
+      setDisplayedPosts(posts.slice(0, limit));
+    } catch (err) {
+      setFailed(true);
+      console.error("Error loading posts:", err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Likes and saved posts only exist for a logged-in user
+  async function fetchUserActivity() {
+    if (!user.id) {
+      setLikedPosts([]);
+      setSavedPosts([]);
+      return;
+    }
+    const [likes, saves] = await Promise.allSettled([
+      likeServices.getAllLIkePostBySpecificUser(user.id),
+      saveLaterServices.getSaveLaterBySpecificUser(user.id),
+    ]);
+    setLikedPosts((likes.value || []).map((like) => like.id));
+    setSavedPosts((saves.value || []).map((save) => save.post_id));
+  }
+
+  function requireLogin() {
+    if (user.id) return true;
+    toast.info("Sign in to like and save stories");
+    navigate("/login");
+    return false;
+  }
+
   async function handleLike(postId) {
+    if (!requireLogin()) return;
     try {
       if (likedPosts.includes(postId)) {
         await likeServices.unlikePost(user.id, postId);
@@ -54,6 +82,7 @@ function Dashboard() {
   }
 
   async function handleSave(postId) {
+    if (!requireLogin()) return;
     try {
       if (savedPosts.includes(postId)) {
         await saveLaterServices.deleteSaveLaterByPost(user.id, postId);
@@ -88,6 +117,18 @@ function Dashboard() {
     <div className="p-6 max-w-2xl mx-auto">
       <h1 className="text-3xl font-bold mb-8 text-center">Latest Stories</h1>
 
+      {loading && (
+        <div className="flex flex-col items-center gap-3 py-16 text-gray-600">
+          <Loader2 size={24} className="animate-spin" />
+          <p className="text-sm">Loading stories. The first visit can take up to a minute while the server wakes up.</p>
+        </div>
+      )}
+      {!loading && allPosts.length === 0 && (
+        <p className="text-center text-gray-600">
+          {failed ? "Stories could not be loaded. Please refresh to try again." : "No stories yet."}
+        </p>
+      )}
+
       <div className="flex flex-col gap-6">
         {displayedPosts.map((post) => (
           <div
@@ -113,11 +154,7 @@ function Dashboard() {
               </Link>
 
               <div className="flex items-center gap-4 mt-4">
-                <img
-                  src={post.profile_picture}
-                  alt="User"
-                  className="w-10 h-10 rounded-full object-cover"
-                />
+                <Avatar src={post.profile_picture} name={post.username} className="w-10 h-10" />
                 <div>
                   <p className="text-sm font-medium text-gray-800">{post.username}</p>
                   <p className="text-xs text-gray-500">

@@ -1,26 +1,26 @@
-import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
 import DOMPurify from "dompurify";
+import { useParams } from "react-router-dom";
+import { useEffect, useState} from "react";
 import postServices from "../services/post.Service";
 
 function Content() {
   const { id } = useParams(); // destructure id directly
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
 
   async function fetchPost(postId) {
+    setNotFound(false);
     try {
       const res = await postServices.getPostById(postId);
       if (res) {
         setData(res);
       } else {
         setData(null);
+        setNotFound(true);
       }
     } catch (error) {
-      setData(null);
+      setNotFound(true);
       console.log(`Error: ${error}`);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -28,12 +28,12 @@ function Content() {
     if (id) fetchPost(id);
   }, [id]);
 
-  if (loading) {
-    return <div className="text-center mt-10">Loading...</div>;
+  if (notFound) {
+    return <div className="text-center mt-10">This story could not be found.</div>;
   }
 
   if (!data) {
-    return <div className="text-center mt-10">Post not found.</div>;
+    return <div className="text-center mt-10">Loading...</div>;
   }
 
   return (
@@ -55,7 +55,7 @@ function Content() {
       {/* HTML Content */}
       <div
         className="prose max-w-none"
-        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.content) }}
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(data.content || "") }}
       />
     </div>
   );

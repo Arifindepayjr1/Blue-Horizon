@@ -1,14 +1,21 @@
 import { createContext } from "react";
-import {useState} from "react";
+import {useState, useEffect} from "react";
+import { restoreSession, saveUser, clearSession } from "../services/session.js";
 const UserContext = createContext();
 
 export function UserProvider({children}){
-    const [currentUser , setCurrentUser] = useState(null);
+    const [currentUser , setCurrentUser] = useState(restoreSession);
 
-    let testUser = false;
-    if(currentUser === null){
-        testUser = false;
+    useEffect(() => {
+        if(currentUser) saveUser(currentUser);
+    }, [currentUser]);
+
+    function logout(){
+        clearSession();
+        setCurrentUser(null);
     }
+
+    const testUser = Boolean(currentUser);
     const user =  {
         id: currentUser?.id,
         name: currentUser?.name,
@@ -19,12 +26,8 @@ export function UserProvider({children}){
         profilePicture_id: currentUser?.profilePicture?.id || null
     };
 
-    if(currentUser){
-        testUser = true;
-    }
-
     return (
-        <UserContext.Provider value={{testUser , user , setCurrentUser}}>
+        <UserContext.Provider value={{testUser , user , setCurrentUser , logout}}>
             {children}
         </UserContext.Provider>
     )

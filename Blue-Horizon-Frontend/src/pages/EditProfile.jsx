@@ -45,7 +45,7 @@ function EditProfile() {
       }
       const response = await userServices.EditProfile(user.id, formData);
       if (response) {
-        setCurrentUser(response);
+        setCurrentUser((prev) => ({ ...prev, ...response }));
         navigate(`/profile/${user.id}`);
         toast.success("Profile updated successfully");
       } else {

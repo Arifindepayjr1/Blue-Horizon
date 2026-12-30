@@ -1,10 +1,17 @@
-import { PenTool , User } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { PenTool , User , LogOut } from 'lucide-react';
+import { Link , useNavigate } from 'react-router-dom';
 import UserContext from '../context/UserContext';
 import { useContext } from "react";
 
 function NavigationMenu() {
-    const {user , testUser} = useContext(UserContext);
+    const {user , testUser , logout} = useContext(UserContext);
+    const navigate = useNavigate();
+
+    function handleLogout(){
+        logout();
+        navigate("/");
+    }
+
     const id = user.id? user.id : undefined;
     return (
     <nav className="flex items-center justify-between px-6 py-4 border-b border-gray-300 bg-white shadow-sm">
@@ -23,9 +30,15 @@ function NavigationMenu() {
           </button>
         </Link>
 
-        <Link to={`/profile/${id}`} className="hover:text-blue-600 transition duration-200">
+        <Link to={testUser ? `/profile/${id}` : "/login"} className="hover:text-blue-600 transition duration-200">
           <User size={22} />
         </Link>
+
+        {testUser && (
+          <button type="button" onClick={handleLogout} aria-label="Log out" title="Log out" className="hover:text-blue-600 transition duration-200 cursor-pointer">
+            <LogOut size={22} />
+          </button>
+        )}
       </div>
     </nav>
   );

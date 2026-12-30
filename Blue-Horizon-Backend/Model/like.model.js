@@ -95,7 +95,6 @@ const likeModel = {
         users.id AS user_id,
         users.username,
         users.name,
-        users.email,
         users.role,
         users.bio,
         users.profile_picture,

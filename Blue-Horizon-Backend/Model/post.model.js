@@ -65,7 +65,6 @@ const postModel = {
         users.id AS user_id,
         users.name AS author_name,
         users.username,
-        users.email,
         users.role,
         users.bio,
         users.profile_picture,

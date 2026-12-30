@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>How Blue Horizon works</title>
-<meta name="claude:search" content="Architecture diagram of the Blue Horizon blog platform. Follows a post from the Tiptap editor in the browser through Axios, Express, Multer and Cloudinary to MySQL, then back to the reader. Includes clickable editor toolbar buttons, a table of the frontend tools, and the one known gap in the API.">
+<meta name="claude:search" content="Architecture diagram of the Blue Horizon blog platform. Follows a post from the Tiptap editor in the browser through Axios, Express, Multer and Cloudinary to MySQL, then back to the reader. Includes clickable editor toolbar buttons, a table of the frontend tools.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
 <style>
@@ -165,7 +165,7 @@ const pick=n=>{B.forEach((_,i)=>$('b'+i).setAttribute('aria-pressed',i===n));
 B.forEach((_,i)=>$('b'+i).addEventListener('click',()=>pick(i)));pick(0);
 $('tools').innerHTML=[
 ['Tiptap 3','The rich text editor: bold, lists, code and images. It gives you the post as HTML.'],
-['React 18','Builds every page and component. Context keeps the logged-in user in memory, so a refresh logs them out.'],
+['React 18','Builds every page and component. Context and browser storage remember the logged-in user, so a refresh keeps them logged in.'],
 ['Vite 7','Runs the dev server on port 4000 and builds the final files.'],
 ['React Router 7','Connects addresses such as /write, /dashboard and /profile/:id to pages.'],
 ['Axios','Sends requests to the Express API. Each file in services/ covers one topic.'],

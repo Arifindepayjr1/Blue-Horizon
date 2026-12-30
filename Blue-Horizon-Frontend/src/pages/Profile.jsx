@@ -4,6 +4,7 @@ import { User, FileText, Bookmark, Heart, Edit } from "lucide-react";
 import userServices from "../services/user.Service.js";
 import postService from "../services/post.Service.js";
 import UserContext from "../context/UserContext.jsx";
+import Avatar from "../components/Avatar.jsx";
 import OtherUserContext from "../context/OtherUserContext.jsx";
 
 function Profile() {
@@ -60,10 +61,10 @@ function Profile() {
         <div className="w-1/3 pr-8">
           <div className="sticky top-16"> {/* Adjusted from top-8 to top-16 */}
             <div className="flex flex-col items-center">
-              <img
+              <Avatar
                 src={otherUser_obj.profilePicture_url}
-                alt="user profile"
-                className="w-32 h-32 rounded-full object-cover border border-gray-300 shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300"
+                name={otherUser_obj.username}
+                className="w-32 h-32 text-4xl shadow-sm"
               />
               <h2 className="mt-4 text-xl font-bold text-black">{otherUser_obj.username || "Username"}</h2>
               <p className="mt-1 text-sm text-gray-600">
